@@ -4,7 +4,7 @@ Two-stage, prerecorded DC series arc-like waveform detection for an Artix-7 FPGA
 
 ## Interactive lab
 
-Open [web/index.html](web/index.html) locally or serve the web directory as a static site. The simulator starts paused inside an arc-like event. Use Reset and Play for the full trace. Select pin groups to inspect mappings, toggle SW0 and SW1, or click the centre button to reset. The timing diagram supports seeking. The Digital logic, State machine and Demo guide tabs explain the ADLD design.
+Open [web/index.html](web/index.html) locally or serve the web directory as a static site. The simulator starts with a closed breaker and a running virtual motor. Use Inject arc or Switch load to run the two disturbance demos at half speed. The virtual breaker follows the latched trip, while replay continues independently. Use Reset and Play for the full trace. Select pin groups to inspect mappings, toggle SW0 and SW1, or click the centre button to reset. The timing diagram supports seeking. The Digital logic, State machine and Demo guide tabs explain the ADLD design.
 
 The browser uses a sample-level model and bundled snapshots of four ROM fixtures and four synthetic excerpts. Custom settings affect browser replay. Fixed evaluation results use the original calibration. For custom inputs, import time_s,current_a CSVs sampled at 250 kHz with 2–32768 rows. Export CSV saves the full trace.
 

@@ -5,7 +5,7 @@ const colors = ['#56e7cd','#81bfff','#ffbf64','#ff7986'];
 const {captures,settings,metrics} = arcsentinelData;
 const sources = [...names.map((name,i)=>'SW '+i.toString(2).padStart(2,'0')+' · '+name),
                  'Excerpt · normal','Excerpt · switch','Excerpt · arc A','Excerpt · arc B'];
-let source=3, selected=3, position=0, timer=null, trace=[], samples=[];
+let source=0, selected=3, position=0, timer=null, trace=[], samples=[];
 let config={...settings};
 const blank={sample:0,state:0,delta:0,count:0,baseline:false,trip:false,hit:false};
 function button(parent,title,action) {
@@ -35,13 +35,14 @@ $('board').onclick=event=>{
     loadSource();
     selectPort(2);
   } else if(Math.hypot(x-564,y-231)<26) {
-    seek(0); selectPort(1);
+    manualOpen=false;seek(0); selectPort(1);
   } else if(y>300) selectPort(3);
   else if(x<232 && y>170) selectPort(y<200?5:4);
   else if(x<230) selectPort(0);
 };
 function loadSource() {
   pause();
+  manualOpen=false;
   samples=captures[source];
   const detector=new ArcDetector(config);
   trace=samples.map((sample,i)=>{
@@ -64,6 +65,7 @@ function seek(n) {
 }
 function play() {
   if(timer!==null) {pause();render();return;}
+  if(manualOpen)return;
   if(position===samples.length) position=0;
   timer=setInterval(()=>{
     position++;
@@ -75,10 +77,12 @@ function play() {
 function render() {
   const current=trace[position-1]||blank;
   const done=position===samples.length;
-  $('seek').value=position;
+  $("seek").value=position;
+  $("seek").disabled=manualOpen;
   $('play').textContent=timer!==null?'Ⅱ Pause':done?'↻ Replay':'▶ Play';
   $('status').textContent=done?'COMPLETE':timer!==null?'RUNNING':position?'PAUSED':'READY';
-  $('step').disabled=done;
+  $('step').disabled=done||manualOpen;
+  $('play').disabled=manualOpen;
   $('progress').textContent=position+' / '+samples.length;
   $('classification').textContent=names[current.state];
   $('light').parentElement.style.color=colors[current.state];
@@ -97,6 +101,7 @@ function render() {
     'The hit count reached the persistence threshold. LD5 holds the simulated trip until reset.'
   ][current.state]:'Press Play or drag the timeline to inspect the detector. Select a pin group to highlight its route.';
   drawBoard($('board'),selected,current.state,source<4?source:null,[current.baseline,current.trip],done);
+  updateCircuit(current);
   drawChart();
 }
 function drawChart(){
@@ -141,10 +146,10 @@ function drawChart(){
   ctx.fillStyle='rgba(7,15,25,.48)';ctx.fillRect(cursor,0,width-cursor,210);
   ctx.fillStyle='#f2f8ff';ctx.fillRect(cursor,3,1.5,207);
 }
-$('chart').onclick=e=>seek(1+Math.round((e.offsetX-76)/($('chart').clientWidth-89)*(samples.length-1)));
+$('chart').onclick=e=>!manualOpen&&seek(1+Math.round((e.offsetX-76)/($('chart').clientWidth-89)*(samples.length-1)));
 $('play').onclick=play;
 $('step').onclick=()=>seek(position+1);
-$('reset').onclick=()=>seek(0);
+$('reset').onclick=()=>{manualOpen=false;seek(0);};
 $('seek').oninput=e=>seek(Number(e.target.value));
 $('speed').onchange=()=>{if(timer!==null){pause();play();}};
 $('source').onchange=e=>{source=Number(e.target.value);loadSource();};
@@ -196,7 +201,7 @@ $('export').onclick=()=>{
 };
 new ResizeObserver(drawChart).observe($('chart'));
 loadSource();
-seek(76);
+
 selectPort(3);
 const stages=[
   ['ROM','The sample controller combines the two switch bits with a 7-bit sample index. Four banks of 128 signed words occupy 8,192 bits. The synchronous ROM supplies data to the detector on the next rising edge.'],
@@ -219,7 +224,7 @@ const tabs=views.map((title,index)=>button(document.querySelector('nav'),title,(
 function openTab(index){
   pause();
   tabs.forEach((tab,i)=>{tab.classList.toggle('active',index===i);tab.setAttribute('aria-pressed',index===i);});
-  $('title').textContent=index?views[index]:'DC arc-fault simulator';
+  $('title').textContent=index?views[index]:'Arc-fault test bench';
   $('lab').hidden=index!==0;
   const guide=$('guide');
   guide.hidden=index===0;
@@ -263,7 +268,7 @@ function openTab(index){
       card('Verification and trade-off','<p>Persistence reduced false positives from 13 to 1 among 16 non-arc captures. Both methods detected all 8 arc-like captures. The median post-onset delay increased by 36 µs.</p><p>Eight operating groups were reserved for calibration and eight for testing. Icarus Verilog matched the Python reference on 12,288 held-out samples. The 512 board demo samples exercise the four display states separately. Hardware utilization, timing closure and real electrical performance remain unmeasured.</p><p><a href="'+repo+'results/recordings.csv">Inspect individual results ↗</a></p>');
   }
   if(index===5){
-    guide.innerHTML=card('Demonstrate switching rejection','<p>Start with the isolated switching edge. Watch LD4 latch, then inspect the window as the hit moves left and disappears. LD5 stays off. Next, replay the arc-like bank to see repeated hits assert the simulated trip.</p><div id="examples" class="flow"></div>')+
+    guide.innerHTML=card('Operate the circuit','<p>Open the breaker to interrupt the animated current and watch the motor coast to rest. Closing it starts a fresh run. Inject arc and Switch load jump to just before a disturbance in the corresponding demo bank. A latched trip opens the breaker until reset. The detector continues reading the stored trace after the trip.</p><p>The motor and current path illustrate the protection output. The replay channel is independent of the animated load. Its values and timings come from the stored samples. The browser adds the virtual breaker and motor to the FPGA alarm signals.</p>')+card('Demonstrate switching rejection','<p>Start with the isolated switching edge. Watch LD4 latch, then inspect the window as the hit moves left and disappears. LD5 stays off. Next, replay the arc-like bank to see repeated hits assert the simulated trip.</p><div id="examples" class="flow"></div>')+
       card('Try a threshold experiment','<p>Set the threshold to 81 and replay the 80-count arc-like demo. The comparator rejects every change. Restore the defaults and change the required hits from 8 to 12. The trip now occurs four samples later.</p>')+
       card('Using the virtual board','<p>Click SW0 or SW1 to change banks and restart. Click the centre button to reset. The four excerpt inputs come from generated test recordings. CSV import and excerpts bypass the demo bank switches. The gold line highlights a representative route for each group.</p><p>Export CSV includes the full simulated run, even when paused. This lab uses prerecorded inputs and a simulated trip output only.</p>');
     names.forEach((name,i)=>button($('examples'),name,()=>{
