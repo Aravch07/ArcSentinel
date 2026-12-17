@@ -39,6 +39,16 @@
 <p>The solver uses a 0.15 Ω line, a 2.4 Ω / 4 mH motor and an ideal freewheel path. Bus voltage follows Kirchhoff’s current law. The motor integrates L di/dt = V − Ri − kω and J dω/dt = ki − T − bω with k = 0.16, J = 0.003 and b = 0.002 in SI units. Reverse rotation and regeneration are excluded. The intermittent contact is a simplified fault stimulus. The model uses an ideal DC source and single-direction loads.</p>
 <p>Pause to advance one 4 µs sample at a time. Trends record every 20 ms of simulated time. The disturbance recorder retains up to 64 samples through the trip decision. Replay contains the original ROM fixtures and FPGA board view. Test results apply to those offline experiments.</p></details>
 </section>
+<section id="csvLab" hidden>
+<article><h2>Waveform conversion</h2><p>Choose a synthetic recording or import CSV files. Each file runs independently at 250 kHz through the default 80 mA, 8-of-16 detector.</p>
+<div class="settings"><label>Example<select id="testCase"></select></label><button id="inputDownload">Save input CSV</button><label>Import recordings<input id="batch" type="file" multiple accept=".csv"></label></div>
+<p>Use time_s and current_a with one reading every 4 µs. Additional label columns are ignored. Conversion runs in your browser.</p>
+<div id="batchResults" class="scroll"></div></article>
+<article><div class="row"><h2 id="outputTitle"></h2><button id="toReplay">View in Replay</button></div>
+<p id="outputSummary"></p><div class="settings"><button id="outCsv">Output CSV</button><button id="outMem">ROM .mem</button><button id="outCoe">Vivado .coe</button></div>
+<p>Signed 16-bit two’s complement · 1,000 counts/A · one word per sample. The board uses four 128-word banks. Each example fills one bank.</p>
+<div class="scroll" style="max-height:380px" id="converted"></div><div class="row"><button id="prevPage">Previous</button><code id="pageCount"></code><button id="nextPage">Next</button></div>
+</article></section>
 <section id="lab">
 <div class="toolbar">
 <label>Signal replay<select id="source"></select></label>
@@ -81,5 +91,5 @@
 <section id="guide" hidden></section>
 <footer>ArcSentinel &nbsp; / &nbsp; Sample-level simulation · Synthetic demo signals · Educational use</footer>
 </main>
-<script src="data.js"></script><script src="detector.js"></script><script src="board.js"></script><script src="circuit.js"></script><script src="plant.js"></script><script src="app.js"></script><script src="floor.js"></script><script src="room.js"></script>
+<script src="data.js"></script><script src="detector.js"></script><script src="board.js"></script><script src="circuit.js"></script><script src="plant.js"></script><script src="app.js"></script><script src="floor.js"></script><script src="room.js"></script><script src="convert.js"></script><script src="examples.js"></script><script src="csvlab.js"></script>
 </body></html>

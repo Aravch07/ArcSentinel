@@ -77,3 +77,7 @@ The importer extracts the timestamp and total current from the documented six-co
 
 [Digilent Basys 3 master constraints](https://github.com/Digilent/digilent-xdc/blob/master/Basys-3-Master.xdc)
 
+
+## CSV lab
+
+Choose one of eight examples or load a batch of time_s,current_a files. The lab computes the full trace immediately at the default settings and shows both the last state and the first trip. Additional columns are ignored. Outputs include a per-sample CSV, signed hex MEM and Vivado COE. Each built-in 128-word example occupies one bank of the four-bank ROM. Run `node sim/csv.test.js` from the repository root to verify all eight outcomes.

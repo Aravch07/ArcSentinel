@@ -171,24 +171,14 @@ $('file').onchange=async e=>{
   if(!file)return;
   try {
     if(file.size>2500000)throw Error('File exceeds 2.5 MB.');
-    const rows=(await file.text()).trim().split(/\r?\n/);
-    if(rows.shift().trim()!=='time_s,current_a'||rows.length<2||rows.length>32768)throw Error('Check header and sample count.');
-    let previous;
-    const values=rows.map((line,i)=>{
-      const cells=line.split(',');
-      const [time,amps]=cells.map(Number);
-      const sample=Math.round(amps*1000);
-      if(cells.length!==2||cells.some(v=>!v.trim())||![time,amps].every(Number.isFinite)
-         ||(i&&Math.abs(time-previous-4e-6)>8e-8)||sample < -32768||sample>32767)
-        throw Error('Check timestamp or signed current at row '+(i+2)+'.');
-      previous=time;
-      return sample;
-    });
+    const result=convertSignal(await file.text(),ArcDetector,config);
+    const values=result.rows.map(row=>row[3]);
     source=sources.length;captures[source]=values;
     if(!$('source').options[source])$('source').add(new Option('Imported CSV',source));
     $('source').value=source;
     $('error').textContent='';
     loadSource();
+    seek(result.firstTrip===null?values.length:result.firstTrip+1);
   }catch(error){$('error').textContent=error.message;}
   e.target.value='';
 };
@@ -223,6 +213,7 @@ const views=['Replay','FPGA connections','Digital logic','State machine','Test r
 button(document.querySelector('nav'),'Control room',()=>showRoom());
 const tabs=views.map((title,index)=>button(document.querySelector('nav'),title,()=>openTab(index)));
 function openTab(index){
+  $('csvLab').hidden=true;
   $('room').hidden=true;
   document.body.classList.remove('operations');
   document.querySelector('nav button').classList.remove('active');

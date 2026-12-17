@@ -6,6 +6,7 @@ const parameters={volts:'V',torque:'N·m',resistance:'Ω'};
 const switches={mainCB:'breaker',motorCB:'motor',bankCB:'heater',arcCB:'fault',ack:'ack',clearLatch:'reset'};
 
 function showRoom(){
+  $('csvLab').hidden=true;
   pause();
   for(const tab of tabs){
     tab.classList.remove('active');
