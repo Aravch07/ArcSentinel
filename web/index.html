@@ -2,30 +2,29 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ArcSentinel · FPGA Lab</title>
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="room.css">
+<link rel="stylesheet" href="style.css">
 </head><body>
-<header><div class="bar"><strong><span class="logo">∿</span>ArcSentinel</strong><span class="course">Advanced Digital Logic</span><a href="https://github.com/Aravch07/ArcSentinel" target="_blank" rel="noopener">GitHub ↗</a></div></header>
+<header><div class="bar"><strong><span class="logo" aria-hidden="true"></span>ArcSentinel</strong><span class="course">Advanced Digital Logic</span><nav aria-label="Lab views"></nav><div class="device"><b>Artix-7</b><small>Basys 3 · XC7A35T</small></div><a href="https://github.com/Aravch07/ArcSentinel" target="_blank" rel="noopener">GitHub ↗</a></div></header>
 <main>
-<nav aria-label="Lab views"></nav>
 <div class="heading"><h1 id="title"></h1><span class="tag">ARTIX-7 &nbsp; / &nbsp; XC7A35T</span></div>
 <section id="room" hidden>
-<div class="strip"><h1>DC feeder control room</h1>
+<div class="strip"><h1>Control room</h1>
 <div class="tools"><code id="simClock"></code><select id="rate" aria-label="Simulation speed"><option value="1">1× speed</option><option value=".25">¼ speed</option><option value=".02">Slow motion</option></select><button id="hold">Pause</button><button id="single">Step 4 µs</button><button id="restart">Restart</button></div></div>
 <div class="readings" id="meters"></div>
 <div class="console">
-<article class="mimic"><div class="row"><h2>Feeder floor</h2><code id="lineStatus"></code><div class="tools"><button id="perspective">Single-line view</button><button id="homeView">Recenter</button></div></div>
+<article class="mimic"><div class="row"><h2>DC feeder</h2><code id="lineStatus"></code><div class="tools"><button id="perspective">Single-line view</button><button id="homeView">Recenter</button></div></div>
 <canvas id="floor" width="1600" height="810" aria-label="Interactive 3D feeder with supply, main breaker, motor, resistor bank and branch contactors"></canvas>
-<div class="row" id="floorHelp"><small>Drag to orbit · Select a breaker or load to operate it</small><small id="branchReadout"></small></div>
+<div class="row" id="floorHelp"><small>Drag to rotate · Click equipment to switch</small><small id="branchReadout"></small></div>
 <canvas id="plantDiagram" width="1520" height="640" aria-label="Live DC feeder schematic with main breaker and selectable motor and resistor branches"></canvas>
 <div class="commands"><button id="mainCB"></button><button id="motorCB"></button><button id="bankCB"></button><button id="arcCB" class="hot"></button></div>
 </article>
-<article><div class="row"><h2>Operator controls</h2><code>DC-01</code></div>
+<article class="operator"><div class="row"><h2>Operator controls</h2><code>DC-01</code></div>
 <label class="control">Source voltage<output id="voltsValue"></output><input id="volts" type="range" min="12" max="48" step="1" value="48"></label>
 <label class="control">Motor load torque<output id="torqueValue"></output><input id="torque" type="range" min="0" max="3.2" step=".05" value=".55"></label>
 <label class="control">Bank resistance<output id="resistanceValue"></output><input id="resistance" type="range" min="6" max="24" step=".5" value="8"></label>
 <div class="protection"><div class="row"><h2>Protection relay</h2><code id="relay"></code></div>
 <p id="interlock" role="status"></p>
-<div class="tripbar"><button id="ack">Acknowledge</button><button id="clearLatch">Reset relay</button></div></div></article>
+<div id="relayBits" aria-label="Last 16 threshold crossings"></div><div class="tripbar"><button id="ack">Acknowledge</button><button id="clearLatch">Reset relay</button></div></div></article>
 <article><div class="row"><h2>Live trends</h2><div class="tags"><b class="good">Current · A</b><b class="powerLine">Bus · V</b><b class="rpmLine">Speed · rpm</b></div></div>
 <canvas id="trend" class="trend" aria-label="Rolling ten seconds of feeder current, voltage and shaft speed"></canvas>
 <div class="row"><code id="energy"></code><button id="saveTrend">Export trend CSV</button></div></article>

@@ -1,6 +1,6 @@
 'use strict';
 let plant, trends, frozen=false, previousFrame=0, shaftAngle=0, flowDistance=0;
-const green='#70e6b9', red='#ff846a', muted='#8299a5', amber='#ffbf69', blue='#79dbfe';
+const green='#50e3bb', red='#ff776f', muted='#a4b5d6', amber='#fbc56d', blue='#81baff';
 const roomTab=document.querySelector('nav button');
 const parameters={volts:'V',torque:'N·m',resistance:'Ω'};
 const switches={mainCB:'breaker',motorCB:'motor',bankCB:'heater',arcCB:'fault',ack:'ack',clearLatch:'reset'};
@@ -85,6 +85,10 @@ function setText(id,value){
 }
 function refreshRoom(){
   const f=plant;
+  for(const key of Object.keys(parameters)){
+    const range=$(key);
+    range.style.setProperty('--fill',100*(range.value-range.min)/(range.max-range.min)+'%');
+  }
   const status=f.latched?'TRIPPED':f.closed?'ENERGIZED':'ISOLATED';
   setText('lineStatus',status);
   $('lineStatus').className=f.latched?'bad':f.closed?'good':'';
@@ -94,7 +98,23 @@ function refreshRoom(){
   const meters=[['Bus voltage',f.bus.toFixed(2),'V'],['Feeder current',f.current.toFixed(2),'A'],
     ['Load power',f.power.toFixed(0),'W'],['Motor speed',rpm().toFixed(0),'rpm'],
     ['Relay window',f.detector.count,'/ 16']];
-  $('meters').innerHTML=meters.map(([label,value,unit])=>'<div><small>'+label+'</small><b>'+value+'</b><em>'+unit+'</em></div>').join('');
+  if(!$('meters').children.length){
+    $('meters').innerHTML=meters.map(([label,,unit])=>
+      '<div><small>'+label+'</small><b></b><em>'+unit+'</em><i></i></div>').join('');
+    $('relayBits').innerHTML='<i></i>'.repeat(16);
+  }
+  meters.forEach(([,value],i)=>{
+    const meter=$('meters').children[i];
+    meter.querySelector('b').textContent=value;
+    meter.style.setProperty('--level',Math.min(100,100*value/[48,32,1500,3000,16][i])+'%');
+  });
+  const bits=f.latched?f.capture:f.records;
+  Array.from($('relayBits').children).forEach((bit,i)=>{
+    bit.classList.toggle('filled',Boolean(bits.at(i-16)?.[2]));
+  });
+  $('relayBits').title=f.latched?'Threshold hits at trip':'Most recent threshold hits';
+  $('arcCB').classList.toggle('faultActive',f.fault);
+  $('simClock').classList.toggle('paused',frozen);
   for(const [key,unit] of Object.entries(parameters))setText(key+'Value',f[key]+' '+unit);
   setText('mainCB',f.closed?'Open main':'Close main');
   setText('motorCB',f.motor?'Stop motor':'Start motor');
@@ -218,25 +238,31 @@ function plotRoom(id,rows,series,captured){
   if(canvas.width!==2*w||canvas.height!==2*h){canvas.width=2*w;canvas.height=2*h;}
   const c=canvas.getContext('2d');
   c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,w,h);
-  c.font='11px monospace';
+  c.font='12px monospace';
   const start=rows[0][0],total=captured?Math.max(4,rows.at(-1)[0]-start):10;
   const left=64,right=w-25;
   series.forEach(([column,max,color],j)=>{
     const lane=(h-23)/series.length,base=(j+1)*lane;
-    c.fillStyle=color;
+    const ink=color===green?'#008673':color===blue?'#2758db':'#bd6310';
+    c.fillStyle=ink;
     c.fillText(max+(captured?(j?' hit':' mA'):[' A',' V',' rpm'][j]),0,base-lane+15);
-    c.fillStyle='#344550';c.fillRect(left,base,right-left,1);
-    c.strokeStyle=color;c.lineWidth=1.8;c.beginPath();
+    c.fillStyle='#dbe3f1';c.fillRect(left,base,right-left,1);
+    c.strokeStyle=ink;c.lineWidth=2;c.beginPath();
     for(const r of rows){
       const x=left+(r[0]-start)/total*(right-left);
       c.lineTo(x,base-r[column]/max*(lane-10));
     }
     c.stroke();
+    const lastX=left+(rows.at(-1)[0]-start)/total*(right-left);
+    c.lineTo(lastX,base);c.lineTo(left,base);c.closePath();
+    const shade=c.createLinearGradient(0,base-lane,0,base);
+    shade.addColorStop(0,ink+'33');shade.addColorStop(1,ink+'03');
+    c.fillStyle=shade;c.fill();
   });
   for(let i=0;i<=4;i++){
     const x=left+(right-left)*i/4;
-    c.fillStyle='#314650';c.fillRect(x,4,.6,h-26);
-    c.fillStyle=muted;
+    c.fillStyle='#dce5f2';c.fillRect(x,4,.6,h-26);
+    c.fillStyle='#546480';
     const label=captured?Math.round(total*(i/4-1))+'µs':(start+total*i/4).toFixed(1)+'s';
     c.fillText(label,x-15,h-5);
   }

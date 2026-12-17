@@ -43,7 +43,7 @@ function drawFloor(f,angle,flow){
   lastFloorTime=now;
   bladeAngle+=((f.closed?0:1.05)-bladeAngle)*amount;
   const cos=Math.cos(yaw),sin=Math.sin(yaw),ct=Math.cos(tilt),st=Math.sin(tilt);
-  const scale=Math.min(1,338/(st*(640*Math.abs(sin)+322*cos)+110*ct));
+  const scale=Math.min(1.06,354/(st*(640*Math.abs(sin)+322*cos)+110*ct));
   function project([x,y,z]){
     const depth=x*sin+y*cos;
     return [400+scale*(x*cos-y*sin),229+scale*(depth*st-z*ct),depth*ct+z*st];
@@ -78,17 +78,26 @@ function drawFloor(f,angle,flow){
   }
   function cable(points,on,amps){
     path(points,'#091014',10);
-    path(points,on?'#249774':'#465761',6);
+    path(points,on?'#158d87':'#50658e',6);
     if(amps>.005)path(points,'#a4ffdb',3,[6,20]);
   }
   function disk(x,y,z,r,fill,edge){
     const points=Array.from({length:40},(_,i)=>[x+r*Math.cos(i*Math.PI/20),y,z+r*Math.sin(i*Math.PI/20)]);
     polygon(points,fill,edge,2);
   }
-  const steel=['#acc3cf','#556c7d','#344c5b'], dark=['#506a79','#253e4c','#1a303e'];
-  box(0,0,-16,700,354,16,'#213744','#102530','#192d38');paint();
-  for(let i=-320;i<=320;i+=40)path([[i,-172,0],[i,172,0]],'#304a55',1);
-  for(let i=-160;i<=160;i+=40)path([[-345,i,0],[345,i,0]],'#304a55',1);
+  const steel=['#e2eaff','#849ed4','#526ea4'], dark=['#7895d5','#345183','#20375f'];
+  box(0,0,-16,700,354,16,'#223967','#081531','#122548');paint();
+  for(let i=-320;i<=320;i+=40)path([[i,-172,0],[i,172,0]],'#324d7c',1);
+  for(let i=-160;i<=160;i+=40)path([[-345,i,0],[345,i,0]],'#324d7c',1);
+  // Cast soft equipment shadows onto the projected deck.
+  for(const [x,y,w,h] of [[-273,0,60,69],[-154,0,55,44],[228,-90,85,65],[230,95,84,48]]){
+    const [px,py]=project([x,y,0]);
+    ctx.save();
+    ctx.translate(px+6,py+6);ctx.scale(w*scale,h*scale*st);
+    const shadow=ctx.createRadialGradient(0,0,.2,0,0,1.4);
+    shadow.addColorStop(0,'#040c23c9');shadow.addColorStop(1,'#040c2300');
+    ctx.fillStyle=shadow;ctx.fillRect(-1.5,-1.5,3,3);ctx.restore();
+  }
   const on=f.closed&&!f.gap;
   cable([[-235,0,5],[-188,0,5]],true,f.current);
   cable([[-116,0,5],[-72,0,5]],f.closed,f.current);
@@ -111,14 +120,14 @@ function drawFloor(f,angle,flow){
   box(226,95,1,146,92,24,...dark);
   for(let x=167;x<300;x+=14)box(x,95,25,7,73,24,...(on&&f.heater?['#ffb36e','#c2653e','#7e3d2f']:steel));
   box(227,-90,1,151,104,12,...dark);
-  const bodyColor=on&&f.motor?'#247e80':'#536573';
+  const bodyColor=on&&f.motor?'#295cca':'#536890';
   for(let i=0;i<32;i++){
     const a=i*Math.PI/16,b=(i+1)*Math.PI/16;
     const point=(t,y)=>[228+48*Math.cos(t),y,62+48*Math.sin(t)];
-    polygon([point(a,-141),point(b,-141),point(b,-40),point(a,-40)],Math.sin(a)>.55?'#4f9a9c':bodyColor,'#214955');
+    polygon([point(a,-141),point(b,-141),point(b,-40),point(a,-40)],Math.sin(a)>.55?'#619bff':bodyColor,'#244a98');
   }
   paint();
-  disk(228,-38,62,48,'#112935','#7796a6');paint();
+  disk(228,-38,62,48,'#0b1c44','#a7c7ff');paint();
   for(let i=0;i<6;i++){
     const a=angle+i*Math.PI/3;
     const point=(t,r)=>[228+r*Math.cos(t),-36,62+r*Math.sin(t)];
@@ -137,7 +146,7 @@ function drawFloor(f,angle,flow){
     ctx.font='bold 14px monospace';ctx.textAlign='center';
     const w=ctx.measureText(label).width+16;
     const x=Math.max(w/2+3,Math.min(797-w/2,px));
-    ctx.fillStyle='#08141bee';ctx.fillRect(x-w/2,y-12,w,23);
+    ctx.fillStyle='#07142ce8';ctx.beginPath();ctx.roundRect(x-w/2,y-12,w,23,5);ctx.fill();
     ctx.fillStyle=color;ctx.fillText(label,x,y+4);
     if(action)floorTargets.push({x,y,action,radius});
   }
