@@ -1,0 +1,5 @@
+switch_value,source_file,label,first_index,samples
+0,g08_normal.csv,normal,0,128
+1,g08_switching.csv,switching,132,128
+2,g08_arc.csv,arc,132,128
+3,g09_arc.csv,arc,135,128

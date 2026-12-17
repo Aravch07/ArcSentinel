@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ArcSentinel · FPGA Lab</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><div class="bar"><strong><span class="logo">ϟ</span>ArcSentinel</strong><span class="course">Advanced Digital Logic</span><a href="https://github.com/Aravch07/ArcSentinel" target="_blank" rel="noopener">GitHub ↗</a></div></header>
+<main>
+<nav aria-label="Lab views"></nav>
+<div class="heading"><h1 id="title"></h1><span class="tag">ARTIX-7 &nbsp; / &nbsp; XC7A35T</span></div>
+<section id="lab">
+<div class="toolbar">
+<label>Input signal<select id="source"></select></label>
+<label>Speed<select id="speed"><option value="5">0.5×</option><option value="10" selected>1×</option><option value="40">4×</option><option value="120">12×</option></select></label>
+<button id="play" class="primary">▶ Play</button><button id="step">Step</button><button id="reset">Reset</button>
+<button id="export">Export CSV</button>
+</div>
+<div class="grid">
+<article class="hardware"><div class="row"><h2>Basys 3 board</h2><span class="meta">VIRTUAL FPGA</span></div>
+<canvas id="board" width="1440" height="846" aria-label="Illustrated Basys 3 with live LEDs, seven-segment display, switches and reset button"></canvas>
+<div id="ports" class="buttons"></div><p id="pinInfo"></p>
+</article>
+<article class="monitor"><div class="row"><h2>Logic monitor</h2><span id="status" class="meta"></span></div>
+<div class="state"><span id="light"></span><strong id="classification"></strong><code id="bits"></code></div>
+<div id="registers"></div>
+<div class="row"><h3>Persistence window</h3><code id="hits"></code></div>
+<div id="history"></div><div class="ends"><small>Oldest</small><small>Newest</small></div>
+<div class="alarms"><span id="base">Baseline hit</span><span id="trip">Simulated trip</span></div>
+<p id="reason"></p>
+</article>
+</div>
+<article class="scope"><div class="row"><h2>Timing diagram</h2><code id="progress"></code></div>
+<canvas id="chart" aria-label="Input, threshold crossings, state and trip by sample"></canvas>
+<input type="range" min="0" value="0" id="seek" aria-label="Seek to sample">
+<div class="ends"><small>Start</small><small>Drag to inspect a sample</small><small id="end"></small></div>
+</article>
+<details><summary>Detector settings &amp; custom waveform</summary>
+<div class="settings"><label>Threshold (counts)<input id="threshold" type="number" min="1" max="65535" value="80"></label>
+<label>Required hits in 16<input type="number" id="required" min="1" max="16" value="8"></label>
+<button id="apply">Apply</button><button id="defaults">Restore defaults</button>
+<label>Import CSV<input type="file" accept=".csv" id="file"></label></div>
+<p>Use time_s,current_a columns at 250 kHz with up to 32,768 samples. The simulator scales current to 1,000 counts/A locally. Settings affect browser replay only.</p><p role="alert" id="error"></p></details>
+</section>
+<section id="guide" hidden></section>
+<footer>ArcSentinel &nbsp; / &nbsp; Sample-level simulation · Synthetic demo signals · Educational use</footer>
+</main>
+<script src="data.js"></script><script src="detector.js"></script><script src="board.js"></script><script src="app.js"></script>
+</body></html>

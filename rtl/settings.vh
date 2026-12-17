@@ -1,0 +1,4 @@
+`define ARC_THRESHOLD 80
+`define ARC_WINDOW 16
+`define ARC_REQUIRED 8
+`define ARC_CAPTURE_SIZE 128
