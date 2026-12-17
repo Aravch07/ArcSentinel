@@ -219,9 +219,13 @@ function card(title,content) {
   return '<article><h2>'+title+'</h2>'+content+'</article>';
 }
 const repo='https://github.com/Aravch07/ArcSentinel/blob/main/';
-const views=['Simulator','FPGA connections','Digital logic','State machine','Test results','Demo guide'];
+const views=['Replay','FPGA connections','Digital logic','State machine','Test results','Demo guide'];
+button(document.querySelector('nav'),'Control room',()=>showRoom());
 const tabs=views.map((title,index)=>button(document.querySelector('nav'),title,()=>openTab(index)));
 function openTab(index){
+  $('room').hidden=true;
+  document.body.classList.remove('operations');
+  document.querySelector('nav button').classList.remove('active');
   pause();
   tabs.forEach((tab,i)=>{tab.classList.toggle('active',index===i);tab.setAttribute('aria-pressed',index===i);});
   $('title').textContent=index?views[index]:'Arc-fault test bench';

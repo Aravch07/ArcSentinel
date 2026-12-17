@@ -2,9 +2,15 @@
 
 Two-stage, prerecorded DC series arc-like waveform detection for an Artix-7 FPGA. The reference board is a Digilent Basys 3 with an XC7A35T-1CPG236C and a 100 MHz clock. This educational design drives only display and simulated trip signals.
 
-## Interactive lab
+## Live control room
 
-Open [web/index.html](web/index.html) locally or serve the web directory as a static site. The simulator starts with a closed breaker and a running virtual motor. Use Inject arc or Switch load to run the two disturbance demos at half speed. The virtual breaker follows the latched trip, while replay continues independently. Use Reset and Play for the full trace. Select pin groups to inspect mappings, toggle SW0 and SW1, or click the centre button to reset. The timing diagram supports seeking. The Digital logic, State machine and Demo guide tabs explain the ADLD design.
+[Open the simulator](https://arcsentinel-pi.vercel.app). The 3D equipment floor and single-line diagram operate the same live DC circuit. Drag to rotate the view. Connect the resistor bank, adjust voltage or torque, then inject an intermittent contact fault. Acknowledge the alarm, remove the fault, reset the relay and close the breaker. Use Pause and Step for individual detector samples.
+
+The fixed-step browser solver integrates motor current and shaft speed every 4 microseconds and solves the bus voltage from the source resistance and connected loads. Feeder current drives the arc detector. Opening the breaker interrupts the current and the motor coasts. A separate 18 A / 100 ms overload relay exists in the browser model. The disturbance recorder freezes up to 64 samples. Simulation time stops outside the control room. Run `node sim/feeder.test.js` to check the model.
+
+## Replay lab
+
+Open [web/index.html](web/index.html) locally or serve the web directory as a static site. The Replay tab starts with a closed breaker and a running virtual motor. Use Inject arc or Switch load to run the two disturbance demos at half speed. The virtual breaker follows the latched trip, while replay continues independently. Use Reset and Play for the full trace. Select pin groups to inspect mappings, toggle SW0 and SW1, or click the centre button to reset. The timing diagram supports seeking. The Digital logic, State machine and Demo guide tabs explain the ADLD design.
 
 The browser uses a sample-level model and bundled snapshots of four ROM fixtures and four synthetic excerpts. Custom settings affect browser replay. Fixed evaluation results use the original calibration. For custom inputs, import time_s,current_a CSVs sampled at 250 kHz with 2–32768 rows. Export CSV saves the full trace.
 
